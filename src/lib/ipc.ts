@@ -34,10 +34,14 @@ export interface GoalProgress {
 }
 
 export interface Settings {
+  runtimeMode: "focused" | "open" | "running";
+  runtimeIdle: boolean;
   idleThresholdS: number;
   recordTitles: boolean;
   titleExclusions: string[];
   mediaApps: string[];
+  hideWebsites: boolean;
+  ignoredWebsites: string[];
   ignoredApps: string[];
   onboarded: boolean;
   theme: "system" | "dark" | "light";
@@ -221,8 +225,16 @@ export interface AppEntry {
   lastSeen: number;
 }
 
+export interface RuntimeRow {
+  app: string;
+  display: string;
+  total: number;
+  focused: number;
+}
+
 export const api = {
   status: () => invoke<Status>("status"),
+  runtimeDay: (start: number, end: number) => invoke<RuntimeRow[]>("runtime_day", { start, end }),
   day: (start: number, end: number) => invoke<DayView>("day", { start, end }),
   range: (days: [number, number][]) => invoke<RangeView>("range", { days }),
   categories: () => invoke<Category[]>("categories"),

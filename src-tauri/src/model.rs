@@ -120,6 +120,8 @@ impl RawWindow {
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
+    pub runtime_mode: String,
+    pub runtime_idle: bool,
     pub idle_threshold_s: u64,
     pub record_titles: bool,
 
@@ -127,6 +129,8 @@ pub struct Settings {
 
     pub media_apps: Vec<String>,
 
+    pub hide_websites: bool,
+    pub ignored_websites: Vec<String>,
     pub ignored_apps: Vec<String>,
     pub onboarded: bool,
     pub theme: String,
@@ -155,9 +159,29 @@ pub struct Settings {
     pub track_calls: bool,
 }
 
+impl Settings {
+    pub fn hides_domain(&self, domain: &str) -> bool {
+        let host = domain.trim_end_matches('.');
+        self.hide_websites || self.ignored_websites.iter().any(|site| crate::classify::domain_matches(host, site))
+    }
+
+    pub fn hides_page(&self, app: &str, domain: Option<&str>, title: &str) -> bool {
+        if !self.hide_websites && self.ignored_websites.is_empty() {
+            return false;
+        }
+        if let Some(host) = domain {
+            return self.hides_domain(host);
+        }
+        crate::browser::is_browser(app)
+            && (self.hide_websites || crate::browser::domain_from_title(title).is_some_and(|host| self.hides_domain(&host)))
+    }
+}
+
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            runtime_mode: "focused".into(),
+            runtime_idle: false,
             idle_threshold_s: 180,
             record_titles: true,
             title_exclusions: vec!["keepassxc".into(), "bitwarden".into(), "1password".into()],
@@ -168,6 +192,8 @@ impl Default for Settings {
                 "twitch.tv".into(), "meet.google.com".into(), "primevideo.com".into(), "disneyplus.com".into(),
                 "vimeo.com".into(),
             ],
+            hide_websites: false,
+            ignored_websites: vec![],
             ignored_apps: vec![],
             onboarded: false,
             theme: "system".into(),

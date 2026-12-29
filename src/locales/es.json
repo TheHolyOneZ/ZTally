@@ -19,7 +19,9 @@
     "stopHighlight": "Quitar resaltado",
     "titlesOff": "Los títulos de {item} ya no se registrarán.",
     "titlesOn": "Los títulos de {item} se registrarán.",
-    "undo": "Deshacer"
+    "undo": "Deshacer",
+    "hideWebsite": "Ocultar este sitio",
+    "websiteHidden": "{item} está oculto. Deshazlo en Ajustes → Privacidad."
   },
   "bg": {
     "away": "ausente",
@@ -194,7 +196,9 @@
     "sortMe": "Clasificar",
     "toSortHint": "Haz clic derecho en una fila o arrástrala a una categoría",
     "toSort_one": "{count} por clasificar",
-    "toSort_other": "{count} por clasificar"
+    "toSort_other": "{count} por clasificar",
+    "runtime": "Ejecución",
+    "runtimeHint": "Cuánto tiempo estuvieron en marcha las apps, también detrás de otras ventanas"
   },
   "lens": {
     "away": "Lejos del teclado",
@@ -572,7 +576,21 @@
     "weekStart": "La semana empieza el",
     "weekly": "Recordatorio del recibo semanal",
     "weeklyHint": "Un aviso al empezar cada semana cuando el recibo de la anterior está listo.",
-    "working": "Funciona"
+    "working": "Funciona",
+    "runtime": "Tiempo de ejecución",
+    "runtimeHint": "Cuenta también las apps abiertas o en ejecución detrás de la que usas. Se ve en la pestaña Ejecución de Hoy y nunca suma al tiempo de pantalla.",
+    "runtimeOpt": {
+      "focused": "Solo en foco",
+      "open": "Todas las apps abiertas",
+      "running": "Todas las apps en ejecución"
+    },
+    "runtimeIdle": "Contar la ejecución en inactividad",
+    "runtimeIdleHint": "Sigue contando tras el umbral de inactividad. Al pausar siempre se detiene.",
+    "hideWebsites": "Ocultar todos los sitios",
+    "hideWebsitesHint": "El tiempo de navegador sigue contando, pero ya no se guardan ni se muestran nombres de sitios ni títulos de página.",
+    "hiddenWebsites": "Sitios ocultos",
+    "hiddenWebsitesHint": "Dominios o URL, subdominios incluidos. Las visitas nuevas se guardan sin datos del sitio, las anteriores solo se ocultan.",
+    "invalidWebsite": "Introduce un dominio o una dirección web."
   },
   "styles": {
     "chronograph": {
@@ -759,5 +777,15 @@
     "waitingHint": "Tras cargarla, cambia al navegador y haz clic en cualquier pestaña. Esto se pondrá verde solo.",
     "whichBrowser": "¿Qué navegador?",
     "why": "Opcional. Con ella, ZTally ve el sitio exacto de la pestaña activa en vez de deducirlo del título. Solo habla con esta app en 127.0.0.1."
+  },
+  "runtime": {
+    "search": "Buscar apps",
+    "app": "App",
+    "focused": "En foco",
+    "background": "Segundo plano",
+    "total": "Total",
+    "note": "Aquí las apps pueden solaparse, por eso nunca suma al tiempo de pantalla.",
+    "empty": "No hay tiempo de ejecución registrado este día.",
+    "noMatch": "Ninguna app coincide."
   }
 }

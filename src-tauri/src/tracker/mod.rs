@@ -25,6 +25,9 @@ mod sway;
 mod x11;
 #[cfg(windows)]
 mod windows;
+mod runtime;
+
+pub use runtime::group as runtime_group;
 
 #[cfg(target_os = "linux")]
 pub use gnome::install_extension as install_gnome_extension;
@@ -340,6 +343,7 @@ pub struct Engine {
     sounding: std::collections::HashSet<String>,
 
     ext_browser: Option<String>,
+    runtime: runtime::Sampler,
     pub current: Current,
 }
 
@@ -366,7 +370,7 @@ const FLUSH_EVERY_MS: i64 = 10_000;
 
 impl Engine {
     pub fn new(db: Arc<Mutex<Db>>, bridge: Bridge) -> Self {
-        Self { db, bridge, open: None, last_tick: None, app_ids: HashMap::new(), audio: HashMap::new(), calls: HashMap::new(), sounding: Default::default(), ext_browser: None, current: Current { state: "none".into(), ..Default::default() } }
+        Self { db, bridge, open: None, last_tick: None, app_ids: HashMap::new(), audio: HashMap::new(), calls: HashMap::new(), sounding: Default::default(), ext_browser: None, runtime: Default::default(), current: Current { state: "none".into(), ..Default::default() } }
     }
 
     fn app_id(&mut self, w: &WindowInfo) -> Option<i64> {
@@ -399,6 +403,17 @@ impl Engine {
                 s.flushed_end = s.end;
             }
         }
+        self.runtime.flush(&self.db);
+    }
+
+    pub fn runtime_tick(&mut self, now: i64, focus: Option<&str>, paused: bool, settings: &Settings) {
+        let away = match self.current.state.as_str() {
+            "active" => false,
+            "away" => true,
+            _ => self.current.idle_ms >= settings.idle_threshold_s.max(30) * 1000,
+        };
+        self.runtime.sample(now, focus, !paused && (settings.runtime_idle || !away), settings);
+        self.runtime.flush_if_due(now, &self.db);
     }
 
 
@@ -413,6 +428,7 @@ impl Engine {
         self.close(end);
         self.audio.clear();
         self.calls.clear();
+        self.runtime.flush(&self.db);
     }
 
 
@@ -488,12 +504,14 @@ impl Engine {
                     continue;
                 }
                 let domain = p.url.as_deref().and_then(browser::domain_from_url).filter(|d| d != "local file");
+                let hidden = settings.hides_page(&key, domain.as_deref(), &p.title);
+                let domain = domain.filter(|_| !hidden);
                 let slot = format!("{key}|{}", domain.as_deref().unwrap_or(""));
                 if seen.contains(&slot) {
                     continue;
                 }
                 seen.push(slot.clone());
-                let hide = !settings.record_titles || settings.title_exclusions.contains(&key);
+                let hide = hidden || !settings.record_titles || settings.title_exclusions.contains(&key);
                 let title: String = if hide { String::new() } else { p.title.chars().take(300).collect() };
                 if let Some(open) = self.audio.get_mut(&slot) {
                     if open.title == title && now - open.end <= AUDIO_GAP_MS {
@@ -563,7 +581,8 @@ impl Engine {
             }
         }
 
-        let hide_title = private || !settings.record_titles || settings.title_exclusions.iter().any(|a| a == &info.app_key);
+        let hidden = settings.hides_page(&info.app_key, domain.as_deref(), &info.title);
+        let hide_title = hidden || private || !settings.record_titles || settings.title_exclusions.iter().any(|a| a == &info.app_key);
         let title = if hide_title { String::new() } else { info.title.chars().take(512).collect() };
         if private {
             domain = None;
@@ -578,6 +597,9 @@ impl Engine {
             });
         let threshold = settings.idle_threshold_s.max(30) * 1000;
         let away = !media && idle >= threshold;
+        if hidden {
+            domain = None;
+        }
 
         let key = if away {
             SpanKey { app_key: String::new(), title: String::new(), domain: None, afk: true }
@@ -647,7 +669,14 @@ pub fn run(
         let window = if paused { None } else { backend.window.sample() };
         let idle_ms = backend.idle.idle_ms();
         let st = settings.lock().clone();
-        engine.lock().tick(Observation { now, window, idle_ms, paused }, &st);
+        {
+            let mut e = engine.lock();
+            let focus = window.clone().and_then(RawWindow::into_info).map(|w| w.app_key);
+            e.tick(Observation { now, window, idle_ms, paused }, &st);
+            if cfg!(windows) {
+                e.runtime_tick(now, focus.as_deref(), paused, &st);
+            }
+        }
         if now - last_audio >= 5_000 {
             last_audio = now;
             let playing = if st.track_background_audio && !paused { audio.playing() } else { vec![] };

@@ -19,7 +19,9 @@
     "stopHighlight": "Hervorhebung beenden",
     "titlesOff": "Titel von {item} werden ab jetzt nicht aufgezeichnet.",
     "titlesOn": "Titel von {item} werden aufgezeichnet.",
-    "undo": "Rückgängig"
+    "undo": "Rückgängig",
+    "hideWebsite": "Diese Website ausblenden",
+    "websiteHidden": "{item} ist ausgeblendet. Rückgängig unter Einstellungen → Datenschutz."
   },
   "bg": {
     "away": "abwesend",
@@ -194,7 +196,9 @@
     "sortMe": "Einordnen",
     "toSortHint": "Rechtsklick auf eine Zeile oder auf eine Kategorie ziehen",
     "toSort_one": "{count} einzuordnen",
-    "toSort_other": "{count} einzuordnen"
+    "toSort_other": "{count} einzuordnen",
+    "runtime": "Laufzeit",
+    "runtimeHint": "Wie lange Apps liefen, auch hinter anderen Fenstern"
   },
   "lens": {
     "away": "Nicht an der Tastatur",
@@ -572,7 +576,21 @@
     "weekStart": "Woche beginnt am",
     "weekly": "Erinnerung an den Wochenbeleg",
     "weeklyHint": "Ein Hinweis zu Wochenbeginn, wenn der Beleg der letzten Woche fertig ist.",
-    "working": "Funktioniert"
+    "working": "Funktioniert",
+    "runtime": "App-Laufzeit",
+    "runtimeHint": "Zählt auch Apps, die hinter der benutzten App geöffnet sind oder laufen. Zu sehen im Tab „Laufzeit“ unter Heute, zählt nie zur Bildschirmzeit.",
+    "runtimeOpt": {
+      "focused": "Nur im Fokus",
+      "open": "Alle geöffneten Apps",
+      "running": "Alle laufenden Apps"
+    },
+    "runtimeIdle": "Laufzeit bei Inaktivität zählen",
+    "runtimeIdleHint": "Zählt nach der Inaktivitätsschwelle weiter. Pausieren stoppt immer.",
+    "hideWebsites": "Alle Websites ausblenden",
+    "hideWebsitesHint": "Browserzeit zählt weiter, aber Websitenamen und Seitentitel werden nicht mehr gespeichert oder angezeigt.",
+    "hiddenWebsites": "Ausgeblendete Websites",
+    "hiddenWebsitesHint": "Domains oder URLs, inklusive Subdomains. Neue Besuche werden ohne Website-Details gespeichert, frühere nur ausgeblendet.",
+    "invalidWebsite": "Gib eine Domain oder Webadresse ein."
   },
   "styles": {
     "chronograph": {
@@ -759,5 +777,15 @@
     "waitingHint": "Wechsle nach dem Laden zum Browser und klicke einen beliebigen Tab an. Das hier wird von selbst grün.",
     "whichBrowser": "Welcher Browser?",
     "why": "Optional. Damit sieht ZTally die genaue Website des aktiven Tabs, statt sie aus dem Titel zu erraten. Sie spricht nur mit dieser App auf 127.0.0.1."
+  },
+  "runtime": {
+    "search": "Apps suchen",
+    "app": "App",
+    "focused": "Im Fokus",
+    "background": "Hintergrund",
+    "total": "Gesamt",
+    "note": "Apps können sich hier überschneiden, daher zählt das nie zur Bildschirmzeit.",
+    "empty": "Für diesen Tag wurde keine Laufzeit erfasst.",
+    "noMatch": "Keine passenden Apps."
   }
 }

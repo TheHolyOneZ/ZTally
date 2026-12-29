@@ -66,6 +66,12 @@ fn day(st: State<AppState>, start: i64, end: i64) -> R<DayView> {
 }
 
 
+#[tauri::command]
+fn runtime_day(st: State<AppState>, start: i64, end: i64) -> R<Vec<crate::db::runtime::RuntimeRow>> {
+    st.engine.lock().flush();
+    st.db.lock().runtime_day(start, end)
+}
+
 fn runs(days: &[(i64, i64)]) -> Vec<(i64, i64)> {
     let mut sorted = days.to_vec();
     sorted.sort();
@@ -369,6 +375,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
     tauri::generate_handler![
         status,
         day,
+        runtime_day,
         range,
         categories,
         save_category,

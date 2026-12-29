@@ -1,6 +1,6 @@
 [package]
 name = "ztally"
-version = "0.1.0"
+version = "0.1.1"
 description = "Local, private screen-time tracker for Linux and Windows"
 authors = ["TheHolyOneZ"]
 homepage = "https://zsync.eu/ztally/"
@@ -10,7 +10,6 @@ rust-version = "1.82"
 
 [lib]
 name = "ztally_lib"
-# Desktop only: no mobile staticlib/cdylib (their export table overflows MinGW's limit).
 crate-type = ["rlib"]
 
 [build-dependencies]
@@ -44,6 +43,9 @@ windows = { version = "0.62", features = [
   "Win32_UI_WindowsAndMessaging",
   "Win32_UI_Input_KeyboardAndMouse",
   "Win32_System_Threading",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_RemoteDesktop",
+  "Win32_Graphics_Dwm",
   "Win32_System_SystemInformation",
   "Foundation",
   "Foundation_Collections",

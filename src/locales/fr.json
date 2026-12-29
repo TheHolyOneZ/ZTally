@@ -19,7 +19,9 @@
     "stopHighlight": "Arrêter la mise en évidence",
     "titlesOff": "Les titres de {item} ne seront plus enregistrés.",
     "titlesOn": "Les titres de {item} seront enregistrés.",
-    "undo": "Annuler"
+    "undo": "Annuler",
+    "hideWebsite": "Masquer ce site",
+    "websiteHidden": "{item} est masqué. Annulable dans Réglages → Confidentialité."
   },
   "bg": {
     "away": "absent",
@@ -194,7 +196,9 @@
     "sortMe": "À classer",
     "toSortHint": "Clic droit sur une ligne ou glissez-la sur une catégorie",
     "toSort_one": "{count} à classer",
-    "toSort_other": "{count} à classer"
+    "toSort_other": "{count} à classer",
+    "runtime": "Exécution",
+    "runtimeHint": "Durée de fonctionnement des apps, même derrière d'autres fenêtres"
   },
   "lens": {
     "away": "Loin du clavier",
@@ -572,7 +576,21 @@
     "weekStart": "La semaine commence le",
     "weekly": "Rappel du ticket hebdomadaire",
     "weeklyHint": "Un rappel en début de semaine quand le ticket de la semaine dernière est prêt.",
-    "working": "Fonctionne"
+    "working": "Fonctionne",
+    "runtime": "Temps d'exécution",
+    "runtimeHint": "Compte aussi les apps ouvertes ou actives derrière celle que vous utilisez. Visible dans l'onglet Exécution d'Aujourd'hui, jamais ajouté au temps d'écran.",
+    "runtimeOpt": {
+      "focused": "Premier plan seulement",
+      "open": "Toutes les apps ouvertes",
+      "running": "Toutes les apps actives"
+    },
+    "runtimeIdle": "Compter l'exécution en inactivité",
+    "runtimeIdleHint": "Continue de compter après le seuil d'inactivité. La pause arrête toujours le suivi.",
+    "hideWebsites": "Masquer tous les sites",
+    "hideWebsitesHint": "Le temps de navigateur compte toujours, mais les noms de sites et titres de pages ne sont plus enregistrés ni affichés.",
+    "hiddenWebsites": "Sites masqués",
+    "hiddenWebsitesHint": "Domaines ou URL, sous-domaines compris. Les nouvelles visites sont enregistrées sans détails du site, les anciennes sont seulement masquées.",
+    "invalidWebsite": "Saisissez un domaine ou une adresse web."
   },
   "styles": {
     "chronograph": {
@@ -759,5 +777,15 @@
     "waitingHint": "Une fois chargée, passez au navigateur et cliquez sur un onglet. Ceci passe au vert tout seul.",
     "whichBrowser": "Quel navigateur ?",
     "why": "Optionnel. Avec elle, ZTally voit le site exact de l'onglet actif au lieu de le deviner d'après le titre. Elle ne parle qu'à cette app sur 127.0.0.1."
+  },
+  "runtime": {
+    "search": "Rechercher des apps",
+    "app": "App",
+    "focused": "Au premier plan",
+    "background": "Arrière-plan",
+    "total": "Total",
+    "note": "Les apps peuvent se chevaucher ici, ce temps n'est donc jamais ajouté au temps d'écran.",
+    "empty": "Aucun temps d'exécution enregistré ce jour-là.",
+    "noMatch": "Aucune app correspondante."
   }
 }

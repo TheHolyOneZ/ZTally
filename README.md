@@ -7,7 +7,7 @@
 **Where did the day go?**<br />
 A free, private screen-time tracker for Windows and Linux. Nothing leaves your computer.
 
-[![Version](https://img.shields.io/badge/version-0.1.0-f0a948?style=flat-square)](https://zsync.eu/ztally/#download)
+[![Version](https://img.shields.io/badge/version-0.1.1-f0a948?style=flat-square)](https://zsync.eu/ztally/#download)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-26231c?style=flat-square)](#platform-support)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-26231c?style=flat-square)](LICENSE)
 [![Built with Tauri](https://img.shields.io/badge/built%20with-Tauri%202%20%2B%20Rust-26231c?style=flat-square)](https://tauri.app)
@@ -52,14 +52,14 @@ ZTally sits in the tray, notes which window has focus once a second, and shows w
 </table>
 
 ```sh
-sudo apt install ./ZTally_0.1.0_amd64.deb        # Debian, Ubuntu, Mint, Pop!_OS
-sudo dnf install ./ZTally-0.1.0-1.x86_64.rpm     # Fedora, RHEL-likes
+sudo apt install ./ZTally_0.1.1_amd64.deb        # Debian, Ubuntu, Mint, Pop!_OS
+sudo dnf install ./ZTally-0.1.1-1.x86_64.rpm     # Fedora, RHEL-likes
 ```
 
-Checksums: [`SHA256SUMS`](https://zsync.eu/ztally/releases/latest/checksums). All builds are also on the [GitHub releases](https://github.com/TheHolyOneZ/ZTally/releases) page.
+Checksums: [`SHA256SUMS.txt`](https://zsync.eu/ztally/releases/latest/checksums). All builds are also on the [GitHub releases](https://github.com/TheHolyOneZ/ZTally/releases) page.
 
 > [!NOTE]
-> The Windows installer isn't code-signed yet, so SmartScreen may show "unknown publisher". Choose **More info → Run anyway**, or check the file against `SHA256SUMS` first.
+> The Windows installer isn't code-signed yet, so SmartScreen may show "unknown publisher". Choose **More info → Run anyway**, or check the file against `SHA256SUMS.txt` first.
 
 ## Features
 
@@ -85,6 +85,7 @@ Checksums: [`SHA256SUMS`](https://zsync.eu/ztally/releases/latest/checksums). Al
 | **Passive** | No timers to start. Idle and away time are detected automatically; a video, call or game making sound in front of you doesn't count as away. The lock screen never counts. |
 | **Automatic categories** | Hundreds of built-in rules for apps and sites. Right-click or drag anything onto a category to refile it, and past time repaints instantly. |
 | **Sites, not just "Browser"** | Read from tab titles out of the box, or exact domains with the optional *ZTally Bridge* extension. |
+| **App runtime** <sub>Windows</sub> | Optionally count every open or running app, not just the one in front. The *Runtime* tab shows focused, background and total time per app, kept apart from screen time. |
 | **Focus sessions** | 25, 50 or 90 minutes from the dial, the tray or <kbd>Ctrl</kbd>+<kbd>K</kbd>. A minute in a drift app (social, entertainment, games) earns a nudge; the end brings a report: % on task, what you worked in, what pulled you away. |
 | **Goals** | Budgets ("at most 45m of Social a day") and targets ("at least 4h of Deep Work") with progress rings and notifications. |
 | **Receipts & export** | A day, week, month or hand-picked days, itemised like a till slip. Save as PNG, print, or export CSV and JSON. |
@@ -137,6 +138,7 @@ Also: a **Categories** view with a "sort inbox" of uncategorised apps and sites,
 - **No network.** No account, cloud sync, telemetry or update checks. The only listener is the optional extension bridge on `127.0.0.1:47631`, which only accepts browser extensions.
 - **Audio is never recorded.** Call detection only notices *that* an app uses the microphone.
 - **Titles are optional.** Turn window titles off entirely or per app (password managers are excluded by default). Private/incognito windows never store titles or domains.
+- **Websites are optional too.** Hide single sites or all of them: browser time still counts, but no website names or page titles are saved for new visits, and past ones are hidden from view and exports.
 - **Yours to delete.** Ignore any app completely; forget the last hour, today, 7 days, chosen days, one app's history or everything; or reset the app.
 - **Data location:** `~/.local/share/ztally/ztally.db` on Linux, `%LOCALAPPDATA%\ztally\ztally.db` on Windows.
 
@@ -227,15 +229,9 @@ Useful environment variables: `ZTALLY_DATA_DIR` (use a different database folder
 <summary><b>Releases</b></summary>
 <br />
 
-Push a version tag and GitHub Actions does the rest (`.github/workflows/release.yml`):
+Bump the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `package.json`, add a `## x.y.z` section to `CHANGELOG.md`, then start the *Release* workflow (`.github/workflows/workflow.yml`) by hand or push a `vx.y.z` tag.
 
-```sh
-# bump "version" in src-tauri/tauri.conf.json first; the workflow checks the tag matches
-git tag v0.1.0 && git push origin v0.1.0
-```
-
-It builds the Linux packages (`.deb`, `.rpm`, `.AppImage`) on Ubuntu 22.04, so they run on anything with glibc 2.35 or newer, and the Windows NSIS installer (per-user, no admin rights; installs WebView2 when missing). It runs the frontend checks and all engine tests on both systems, zips the browser extension, and publishes everything with `SHA256SUMS` as a draft release.
-
+It builds the Linux packages (`.deb`, `.rpm`, `.AppImage`) on Ubuntu 22.04, so they run on anything with glibc 2.35 or newer, and the Windows NSIS installer (per-user, no admin rights; installs WebView2 when missing). It runs the frontend checks and all engine tests on both systems, zips the browser extension, and puts everything with `SHA256SUMS.txt` into a draft release, with the changelog section as its text.
 
 Local builds work too (`pnpm tauri build`). On Arch-based systems set `NO_STRIP=true` for the AppImage; the result then needs the build machine's glibc or newer.
 

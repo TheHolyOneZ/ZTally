@@ -19,7 +19,9 @@
     "stopHighlight": "Parar de destacar",
     "titlesOff": "Os títulos de {item} não serão mais registrados.",
     "titlesOn": "Os títulos de {item} serão registrados.",
-    "undo": "Desfazer"
+    "undo": "Desfazer",
+    "hideWebsite": "Ocultar este site",
+    "websiteHidden": "{item} está oculto. Desfaça em Configurações → Privacidade."
   },
   "bg": {
     "away": "ausente",
@@ -194,7 +196,9 @@
     "sortMe": "Classificar",
     "toSortHint": "Clique com o botão direito em uma linha ou arraste-a para uma categoria",
     "toSort_one": "{count} para classificar",
-    "toSort_other": "{count} para classificar"
+    "toSort_other": "{count} para classificar",
+    "runtime": "Execução",
+    "runtimeHint": "Quanto tempo os apps ficaram em execução, mesmo atrás de outras janelas"
   },
   "lens": {
     "away": "Longe do teclado",
@@ -572,7 +576,21 @@
     "weekStart": "A semana começa na",
     "weekly": "Lembrete do recibo semanal",
     "weeklyHint": "Um aviso no início de cada semana quando o recibo da semana passada estiver pronto.",
-    "working": "Funcionando"
+    "working": "Funcionando",
+    "runtime": "Tempo de execução",
+    "runtimeHint": "Conta também os apps abertos ou em execução atrás do que você usa. Aparece na aba Execução de Hoje e nunca soma ao tempo de tela.",
+    "runtimeOpt": {
+      "focused": "Só em foco",
+      "open": "Todos os apps abertos",
+      "running": "Todos os apps em execução"
+    },
+    "runtimeIdle": "Contar execução quando ocioso",
+    "runtimeIdleHint": "Continua contando após o limite de ociosidade. Pausar sempre interrompe.",
+    "hideWebsites": "Ocultar todos os sites",
+    "hideWebsitesHint": "O tempo de navegador continua contando, mas nomes de sites e títulos de páginas não são mais salvos nem exibidos.",
+    "hiddenWebsites": "Sites ocultos",
+    "hiddenWebsitesHint": "Domínios ou URLs, subdomínios incluídos. Novas visitas são salvas sem detalhes do site, as antigas são apenas ocultadas.",
+    "invalidWebsite": "Digite um domínio ou endereço da web."
   },
   "styles": {
     "chronograph": {
@@ -759,5 +777,15 @@
     "waitingHint": "Depois de carregar, volte ao navegador e clique em qualquer aba. Isto fica verde sozinho.",
     "whichBrowser": "Qual navegador?",
     "why": "Opcional. Com ela, o ZTally vê o site exato da aba ativa em vez de deduzir pelo título. Ela só conversa com este app em 127.0.0.1."
+  },
+  "runtime": {
+    "search": "Buscar apps",
+    "app": "App",
+    "focused": "Em foco",
+    "background": "Segundo plano",
+    "total": "Total",
+    "note": "Aqui os apps podem se sobrepor, por isso nunca soma ao tempo de tela.",
+    "empty": "Nenhum tempo de execução registrado neste dia.",
+    "noMatch": "Nenhum app encontrado."
   }
 }

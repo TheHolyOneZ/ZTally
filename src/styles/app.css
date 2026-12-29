@@ -685,6 +685,10 @@ select optgroup {
   position: fixed;
   z-index: 60;
   min-width: 230px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  overflow-wrap: anywhere;
   padding: 6px;
   border-radius: calc(12px * var(--rs, 1));
   background: var(--raise);
@@ -3826,6 +3830,15 @@ button.ycell:not(:disabled):hover {
   text-align: center;
 }
 
+.runtime-select.zsel {
+  width: 220px;
+}
+
+.set-control .stack-col, .set-control .chips, .set-control .chip {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .lang-select.zsel {
   min-width: 200px;
 }
@@ -4053,4 +4066,39 @@ button.ycell:not(:disabled):hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.ledger-head, .ledger-head .tabs {
+  flex-wrap: wrap;
+}
+
+.runtime {
+  overflow: auto;
+  padding: 12px 16px;
+}
+
+.runtime .input, .runtime table {
+  width: 100%;
+}
+
+.runtime table {
+  margin-top: 10px;
+  font-size: 12px;
+  border-collapse: collapse;
+}
+
+.runtime th, .runtime td {
+  padding: 10px 4px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+
+.runtime td:not(:first-child) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.runtime th:first-child, .runtime td:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
 }

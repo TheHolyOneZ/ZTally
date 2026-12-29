@@ -67,6 +67,17 @@ function AddChip({ placeholder, onAdd }: { placeholder: string; onAdd: (s: strin
   );
 }
 
+function siteFromInput(value: string): string | null {
+  const text = value.replace(/^\*\./, "");
+  const address = text.includes("://") ? text : `https://${text}`;
+  if (!URL.canParse(address)) return null;
+  const url = new URL(address);
+  if (!/^https?:$/.test(url.protocol)) return null;
+  const host = url.hostname.replace(/^www\./, "").replace(/\.$/, "");
+  if (host === "127.0.0.1" || host === "[::1]") return "localhost";
+  return host === "localhost" || /^[^*.]+(\.[^*.]+)+$/.test(host) ? host : null;
+}
+
 const ABOUT_LINKS = [
   { id: "website", url: "zsync.eu/ztally" },
   { id: "source", url: "github.com/TheHolyOneZ/ZTally" },
@@ -296,6 +307,22 @@ export function Settings() {
         <Row title={t("settings.calls")} desc={t("settings.callsHint")}>
           <Toggle label={t("settings.calls")} on={settings.trackCalls} onChange={(v) => saveSettings({ trackCalls: v })} />
         </Row>
+        {status.platform === "windows" && (
+          <>
+            <Row title={t("settings.runtime")} desc={t("settings.runtimeHint")}>
+              <Select
+                className="runtime-select"
+                ariaLabel={t("settings.runtime")}
+                value={settings.runtimeMode}
+                onChange={(v) => saveSettings({ runtimeMode: v })}
+                options={(["focused", "open", "running"] as const).map((v) => ({ value: v, label: t(`settings.runtimeOpt.${v}`) }))}
+              />
+            </Row>
+            <Row title={t("settings.runtimeIdle")} desc={t("settings.runtimeIdleHint")}>
+              <Toggle label={t("settings.runtimeIdle")} on={settings.runtimeIdle} onChange={(v) => saveSettings({ runtimeIdle: v })} />
+            </Row>
+          </>
+        )}
         <Row title={t("settings.trackSelf")} desc={t("settings.trackSelfHint")}>
           <Toggle label={t("settings.trackSelf")} on={settings.trackSelf} onChange={(v) => saveSettings({ trackSelf: v })} />
         </Row>
@@ -339,6 +366,22 @@ export function Settings() {
           <div className="stack-col">
             <ChipList items={settings.titleExclusions} onRemove={(s) => saveSettings({ titleExclusions: settings.titleExclusions.filter((x) => x !== s) })} />
             <AddChip placeholder={t("settings.appKey")} onAdd={(s) => saveSettings({ titleExclusions: [...new Set([...settings.titleExclusions, s])] })} />
+          </div>
+        </Row>
+        <Row title={t("settings.hideWebsites")} desc={t("settings.hideWebsitesHint")}>
+          <Toggle label={t("settings.hideWebsites")} on={settings.hideWebsites} onChange={(v) => saveSettings({ hideWebsites: v })} />
+        </Row>
+        <Row title={t("settings.hiddenWebsites")} desc={t("settings.hiddenWebsitesHint")}>
+          <div className="stack-col">
+            <ChipList items={settings.ignoredWebsites} onRemove={(s) => saveSettings({ ignoredWebsites: settings.ignoredWebsites.filter((x) => x !== s) })} />
+            <AddChip
+              placeholder="example.com"
+              onAdd={(s) => {
+                const site = siteFromInput(s);
+                if (site) saveSettings({ ignoredWebsites: [...new Set([...settings.ignoredWebsites, site])] });
+                else toast(t("settings.invalidWebsite"));
+              }}
+            />
           </div>
         </Row>
         <Row title={t("settings.ignored")} desc={t("settings.ignoredHint")}>

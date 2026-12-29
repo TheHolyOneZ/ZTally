@@ -19,7 +19,9 @@
     "stopHighlight": "Stop highlighting",
     "titlesOff": "Titles for {item} won't be recorded from now on.",
     "titlesOn": "Titles for {item} will be recorded.",
-    "undo": "Undo"
+    "undo": "Undo",
+    "hideWebsite": "Hide this website",
+    "websiteHidden": "{item} is hidden. Undo in Settings → Privacy."
   },
   "bg": {
     "away": "away",
@@ -194,7 +196,9 @@
     "sortMe": "Sort me",
     "toSortHint": "Right-click a row or drag it onto a category",
     "toSort_one": "{count} to sort",
-    "toSort_other": "{count} to sort"
+    "toSort_other": "{count} to sort",
+    "runtime": "Runtime",
+    "runtimeHint": "How long apps were running, including behind other windows"
   },
   "lens": {
     "away": "Away from keyboard",
@@ -572,7 +576,21 @@
     "weekStart": "Week starts on",
     "weekly": "Weekly receipt reminder",
     "weeklyHint": "A nudge at the start of each week when last week's receipt is ready.",
-    "working": "Working"
+    "working": "Working",
+    "runtime": "App runtime",
+    "runtimeHint": "Also count apps that are open or running behind the one you're using. Shown in the Runtime tab on Today, never added to screen time.",
+    "runtimeOpt": {
+      "focused": "Focused only",
+      "open": "All open apps",
+      "running": "All running apps"
+    },
+    "runtimeIdle": "Count runtime while idle",
+    "runtimeIdleHint": "Keeps counting after the idle threshold. Pausing always stops it.",
+    "hideWebsites": "Hide all websites",
+    "hideWebsitesHint": "Browser time still counts, but website names and page titles are no longer saved or shown.",
+    "hiddenWebsites": "Hidden websites",
+    "hiddenWebsitesHint": "Domains or URLs, subdomains included. New visits are saved without site details, past ones are only hidden.",
+    "invalidWebsite": "Enter a domain or a web address."
   },
   "styles": {
     "chronograph": {
@@ -759,5 +777,15 @@
     "waitingHint": "After loading it, switch to the browser and click any tab. This turns green by itself.",
     "whichBrowser": "Which browser?",
     "why": "Optional. With it, ZTally sees the exact site of your active tab instead of guessing from the title. It only talks to this app on 127.0.0.1."
+  },
+  "runtime": {
+    "search": "Search apps",
+    "app": "App",
+    "focused": "Focused",
+    "background": "Background",
+    "total": "Total",
+    "note": "Apps can overlap here, so this is never added to screen time.",
+    "empty": "No runtime recorded for this day.",
+    "noMatch": "No matching apps."
   }
 }
