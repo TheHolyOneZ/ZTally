@@ -55,6 +55,11 @@ fn status(st: State<AppState>) -> R<Status> {
 }
 
 #[tauri::command]
+fn runtime_day(st: State<AppState>, start: i64, end: i64) -> R<Vec<crate::db::runtime::RuntimeRow>> {
+    st.db.lock().runtime_day(start, end)
+}
+
+#[tauri::command]
 fn day(st: State<AppState>, start: i64, end: i64) -> R<DayView> {
     st.engine.lock().flush();
     let rows = st.db.lock().spans_in(start, end)?;
@@ -368,6 +373,7 @@ fn open_data_folder() -> R<()> {
 pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
     tauri::generate_handler![
         status,
+        runtime_day,
         day,
         range,
         categories,

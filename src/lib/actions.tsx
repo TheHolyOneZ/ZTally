@@ -55,6 +55,16 @@ export function useActions() {
           run: () => setHighlight(highlight === t.key ? null : t.key),
         },
       ];
+      if (t.kind === "domain" && settings) {
+        items.push({
+          label: "Hide this website",
+          icon: "eyeOff",
+          run: async () => {
+            await saveSettings({ ignoredWebsites: [...new Set([...settings.ignoredWebsites, t.key])] });
+            toast("Website hidden. Manage hidden websites in Privacy.");
+          },
+        });
+      }
       if (t.kind === "app" && settings) {
         const hidden = settings.titleExclusions.includes(t.key);
         items.push(

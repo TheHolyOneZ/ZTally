@@ -67,7 +67,19 @@ pub struct AppEntry {
     pub last_seen: i64,
 }
 
-const SCHEMA_VERSION: i64 = 4;
+pub mod runtime;
+
+const SCHEMA_VERSION: i64 = 5;
+
+impl SpanRow {
+    fn redact(mut self, settings: &Settings) -> Self {
+        if settings.hides_page(&self.app_key, self.domain.as_deref(), &self.title) {
+            self.domain = None;
+            self.title.clear();
+        }
+        self
+    }
+}
 
 impl Db {
     pub fn open(path: &Path) -> DbResult<Self> {
@@ -100,7 +112,7 @@ impl Db {
 
     pub fn wipe(&self) -> DbResult<()> {
         let tx = self.conn.unchecked_transaction().map_err(e)?;
-        for table in ["spans", "audio_spans", "call_spans", "focus_sessions", "goals", "rules", "categories", "apps", "settings"] {
+        for table in ["runtime_minutes", "spans", "audio_spans", "call_spans", "focus_sessions", "goals", "rules", "categories", "apps", "settings"] {
             tx.execute(&format!("DELETE FROM {table}"), []).map_err(e)?;
         }
         tx.commit().map_err(e)?;
@@ -209,10 +221,15 @@ impl Db {
                 })
             })
             .map_err(e)?;
-        rows.collect::<Result<Vec<_>, _>>().map_err(e)
+        let settings = self.settings();
+        rows.map(|row| row.map(|span| span.redact(&settings))).collect::<Result<Vec<_>, _>>().map_err(e)
     }
 
     pub fn delete_spans(&self, start: i64, end: i64, app_key: Option<&str>) -> DbResult<usize> {
+        self.conn.execute(
+            "DELETE FROM runtime_minutes WHERE bucket < ?2 AND bucket + 60000 > ?1 AND (?3 IS NULL OR app = ?3)",
+            params![start, end, app_key],
+        ).map_err(e)?;
         match app_key {
             Some(k) => self
                 .conn
@@ -271,15 +288,20 @@ impl Db {
     }
 
     pub fn domains(&self) -> DbResult<Vec<(String, i64)>> {
+        let settings = self.settings();
+        if settings.hide_websites {
+            return Ok(vec![]);
+        }
         let mut stmt = self
             .conn
             .prepare(
                 "SELECT domain, SUM(end_ms - start_ms) FROM spans WHERE domain IS NOT NULL AND afk = 0
-                 GROUP BY domain ORDER BY 2 DESC LIMIT 500",
+                 GROUP BY domain ORDER BY 2 DESC",
             )
             .map_err(e)?;
-        let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?))).map_err(e)?;
-        rows.collect::<Result<Vec<_>, _>>().map_err(e)
+        let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get(1)?))).map_err(e)?;
+        rows.filter(|row| !row.as_ref().is_ok_and(|(domain, _)| settings.hides_domain(domain)))
+            .take(500).collect::<Result<Vec<_>, _>>().map_err(e)
     }
 
     pub fn first_span_start(&self) -> DbResult<Option<i64>> {
@@ -326,7 +348,8 @@ impl Db {
                 })
             })
             .map_err(e)?;
-        rows.collect::<Result<Vec<_>, _>>().map_err(e)
+        let settings = self.settings();
+        rows.map(|row| row.map(|span| span.redact(&settings))).collect::<Result<Vec<_>, _>>().map_err(e)
     }
 
 

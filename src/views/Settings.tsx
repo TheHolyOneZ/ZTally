@@ -296,6 +296,24 @@ export function Settings() {
         <Row title={t("settings.calls")} desc={t("settings.callsHint")}>
           <Toggle label={t("settings.calls")} on={settings.trackCalls} onChange={(v) => saveSettings({ trackCalls: v })} />
         </Row>
+        {status.platform === "windows" && (
+          <Row title="Runtime tracking" desc="Overlapping app runtimes are kept separate from screen time.">
+            <Select
+              className="runtime-select"
+              ariaLabel="Runtime tracking"
+              value={settings.runtimeMode}
+              onChange={(runtimeMode) => saveSettings({ runtimeMode })}
+              options={[
+                { value: "focused", label: "Focused only" },
+                { value: "open", label: "All open applications" },
+                { value: "running", label: "All running applications" },
+              ]}
+            />
+          </Row>
+        )}
+        <Row title="Count runtime while idle" desc="Continue counting after the idle threshold. Pausing always stops tracking.">
+          <Toggle label="Count runtime while idle" on={settings.runtimeIdle} onChange={(runtimeIdle) => saveSettings({ runtimeIdle })} />
+        </Row>
         <Row title={t("settings.trackSelf")} desc={t("settings.trackSelfHint")}>
           <Toggle label={t("settings.trackSelf")} on={settings.trackSelf} onChange={(v) => saveSettings({ trackSelf: v })} />
         </Row>
@@ -339,6 +357,25 @@ export function Settings() {
           <div className="stack-col">
             <ChipList items={settings.titleExclusions} onRemove={(s) => saveSettings({ titleExclusions: settings.titleExclusions.filter((x) => x !== s) })} />
             <AddChip placeholder={t("settings.appKey")} onAdd={(s) => saveSettings({ titleExclusions: [...new Set([...settings.titleExclusions, s])] })} />
+          </div>
+        </Row>
+        <Row title="Hide all websites" desc="Keep browser time, but hide website names and page titles in activity and background audio.">
+          <Toggle label="Hide all websites" on={settings.hideWebsites} onChange={(hideWebsites) => saveSettings({ hideWebsites })} />
+        </Row>
+        <Row title="Hidden websites" desc="Enter a domain or URL. Subdomains are included. Past names are hidden and new matches are saved without site details.">
+          <div className="stack-col">
+            <ChipList items={settings.ignoredWebsites} onRemove={(s) => saveSettings({ ignoredWebsites: settings.ignoredWebsites.filter((x) => x !== s) })} />
+            <AddChip placeholder="example.com" onAdd={(value) => {
+              try {
+                const url = new URL(value.includes("://") ? value : "https://" + value);
+                const host = url.hostname.replace(/^(www|[*])[.]/, "").replace(/[.]$/, "");
+                if (!host || !["http:", "https:"].includes(url.protocol) || host.includes("*")) throw new Error();
+                const site = ["127.0.0.1", "[::1]"].includes(host) ? "localhost" : host;
+                saveSettings({ ignoredWebsites: [...new Set([...settings.ignoredWebsites, site])] });
+              } catch {
+                toast("Enter a domain or a valid website URL.");
+              }
+            }} />
           </div>
         </Row>
         <Row title={t("settings.ignored")} desc={t("settings.ignoredHint")}>

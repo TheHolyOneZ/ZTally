@@ -25,6 +25,7 @@ mod sway;
 mod x11;
 #[cfg(windows)]
 mod windows;
+mod runtime;
 
 #[cfg(target_os = "linux")]
 pub use gnome::install_extension as install_gnome_extension;
@@ -488,12 +489,14 @@ impl Engine {
                     continue;
                 }
                 let domain = p.url.as_deref().and_then(browser::domain_from_url).filter(|d| d != "local file");
+                let hidden = settings.hides_page(&key, domain.as_deref(), &p.title);
+                let domain = domain.filter(|_| !hidden);
                 let slot = format!("{key}|{}", domain.as_deref().unwrap_or(""));
                 if seen.contains(&slot) {
                     continue;
                 }
                 seen.push(slot.clone());
-                let hide = !settings.record_titles || settings.title_exclusions.contains(&key);
+                let hide = hidden || !settings.record_titles || settings.title_exclusions.contains(&key);
                 let title: String = if hide { String::new() } else { p.title.chars().take(300).collect() };
                 if let Some(open) = self.audio.get_mut(&slot) {
                     if open.title == title && now - open.end <= AUDIO_GAP_MS {
@@ -563,7 +566,8 @@ impl Engine {
             }
         }
 
-        let hide_title = private || !settings.record_titles || settings.title_exclusions.iter().any(|a| a == &info.app_key);
+        let hidden = settings.hides_page(&info.app_key, domain.as_deref(), &info.title);
+        let hide_title = hidden || private || !settings.record_titles || settings.title_exclusions.iter().any(|a| a == &info.app_key);
         let title = if hide_title { String::new() } else { info.title.chars().take(512).collect() };
         if private {
             domain = None;
@@ -578,6 +582,9 @@ impl Engine {
             });
         let threshold = settings.idle_threshold_s.max(30) * 1000;
         let away = !media && idle >= threshold;
+        if hidden {
+            domain = None;
+        }
 
         let key = if away {
             SpanKey { app_key: String::new(), title: String::new(), domain: None, afk: true }
@@ -639,6 +646,8 @@ pub fn run(
     paused_until: Arc<Mutex<i64>>,
     mut on_tick: impl FnMut(i64, bool),
 ) {
+    let mut runtime = runtime::Sampler::default();
+    let db = engine.lock().db.clone();
     let mut last_minute = 0i64;
     let mut last_audio = 0i64;
     loop {
@@ -647,6 +656,7 @@ pub fn run(
         let window = if paused { None } else { backend.window.sample() };
         let idle_ms = backend.idle.idle_ms();
         let st = settings.lock().clone();
+        runtime.sample(now, window.as_ref(), idle_ms, paused, &st, &db);
         engine.lock().tick(Observation { now, window, idle_ms, paused }, &st);
         if now - last_audio >= 5_000 {
             last_audio = now;
@@ -701,6 +711,64 @@ mod tests {
         assert_eq!((rows[0].app_key.as_str(), rows[0].start, rows[0].end), ("konsole", 0, 30_000));
         assert_eq!((rows[1].app_key.as_str(), rows[1].start, rows[1].end), ("firefox", 30_000, 39_000));
         assert_eq!(rows[1].domain.as_deref(), Some("youtube.com"));
+    }
+
+    #[test]
+    fn website_privacy_preserves_browser_time() {
+        let (db, mut engine, mut settings) = setup();
+        settings.record_titles = true;
+        settings.track_background_audio = true;
+        settings.ignored_websites.push("youtube.com".into());
+        assert!(settings.hides_domain("music.youtube.com"));
+        assert!(!settings.hides_domain("notyoutube.com"));
+        for now in [1000, 2000, 3000] {
+            engine.tick(obs(now, raw("firefox", "Private video - YouTube"), 0), &settings);
+            let audio = Playing {
+                app: "chrome".into(),
+                display: None,
+                title: "Hidden song".into(),
+                url: Some("https://music.youtube.com/watch".into()),
+                tab_active: false,
+            };
+            engine.audio_tick(now, vec![audio], &settings, false);
+        }
+        assert!(engine.current.domain.is_none());
+        assert_eq!(engine.current.title.as_deref(), Some(""));
+        engine.shutdown();
+        // Read with default database settings to check the stored values themselves.
+        let db = db.lock();
+        for rows in [db.spans_in(0, 4000).unwrap(), db.audio_in(0, 4000).unwrap()] {
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0].end - rows[0].start, 2000);
+            assert!(rows[0].domain.is_none() && rows[0].title.is_empty());
+        }
+    }
+
+    #[test]
+    fn website_history_filter_is_reversible() {
+        let (db, mut engine, mut settings) = setup();
+        settings.record_titles = true;
+        for now in [1000, 2000, 3000] {
+            engine.tick(obs(now, raw("firefox", "Demo - YouTube"), 0), &settings);
+        }
+        engine.shutdown();
+        let db = db.lock();
+        let original = db.domains().unwrap();
+        assert_eq!(original, vec![("youtube.com".into(), 2000)]);
+        settings.ignored_websites.push("youtube.com".into());
+        db.save_settings(&settings).unwrap();
+        assert!(db.domains().unwrap().is_empty());
+        let rows = db.spans_in(0, 4000).unwrap();
+        assert!(rows[0].title.is_empty() && rows[0].domain.is_none());
+        settings.ignored_websites.clear();
+        settings.hide_websites = true;
+        db.save_settings(&settings).unwrap();
+        assert!(db.domains().unwrap().is_empty());
+        assert!(settings.hides_page("firefox", None, "Unknown page"));
+        assert!(!settings.hides_page("code", None, "Editor"));
+        settings.hide_websites = false;
+        db.save_settings(&settings).unwrap();
+        assert_eq!(db.domains().unwrap(), original);
     }
 
     #[test]

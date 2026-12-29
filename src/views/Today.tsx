@@ -261,7 +261,7 @@ type DragStarter = (t: Target) => (e: ReactPointerEvent) => void;
 function Ledger({ day, onMenu, onDragStart }: { day: DayView; onMenu: (t: Target, x: number, y: number) => void; onDragStart: DragStarter }) {
   const { catById, highlight, setHighlight } = useStore();
   const t = useT();
-  const [tab, setTab] = useState<"apps" | "sites" | "background">("apps");
+  const [tab, setTab] = useState<"apps" | "sites" | "background" | "runtime">("apps");
   const [open, setOpen] = useState<string | null>(null);
   const items = tab === "apps" ? day.summary.apps : tab === "sites" ? day.summary.domains : day.summary.background;
   const max = items[0]?.ms ?? 1;
@@ -280,14 +280,18 @@ function Ledger({ day, onMenu, onDragStart }: { day: DayView; onMenu: (t: Target
           <button role="tab" aria-selected={tab === "background"} className={tab === "background" ? "on" : ""} onClick={() => setTab("background")} title={t("ledger.backgroundHint")}>
             ♪ {t("ledger.background")} <span className="count">{day.summary.background.length + day.summary.calls.length}</span>
           </button>
+          <button role="tab" aria-selected={tab === "runtime"} className={tab === "runtime" ? "on" : ""} onClick={() => setTab("runtime")}>
+            Runtime
+          </button>
         </div>
-        {uncategorised > 0 && <span className="hint-badge" title={t("ledger.toSortHint")}>{t("ledger.toSort", { count: uncategorised })}</span>}
+        {tab !== "runtime" && uncategorised > 0 && <span className="hint-badge" title={t("ledger.toSortHint")}>{t("ledger.toSort", { count: uncategorised })}</span>}
       </header>
 
       {tab === "background" && items.length + day.summary.calls.length > 0 && (
         <p className="ledger-note">{t("ledger.backgroundNote")}</p>
       )}
-      {(tab === "background" ? items.length + day.summary.calls.length === 0 : items.length === 0) ? (
+      {tab === "runtime" ? <Runtime key={day.start} day={day} onMenu={onMenu} /> :
+        (tab === "background" ? items.length + day.summary.calls.length === 0 : items.length === 0) ? (
         <Empty icon={tab === "apps" ? "today" : tab === "sites" ? "puzzle" : "music"} title={t(`ledger.empty.${tab}.title`)}>
           {t(`ledger.empty.${tab}.body`)}
         </Empty>
@@ -337,6 +341,44 @@ function Ledger({ day, onMenu, onDragStart }: { day: DayView; onMenu: (t: Target
         </ol>
       )}
     </section>
+  );
+}
+
+function Runtime({ day, onMenu }: { day: DayView; onMenu: (t: Target, x: number, y: number) => void }) {
+  const { version, date } = useStore();
+  const [query, setQuery] = useState("");
+  const [descending, setDescending] = useState(true);
+  const rows = useLoader(() => api.runtimeDay(day.start, day.end), [day.start, day.end, version],
+    isSameDay(date, new Date()) ? 5000 : undefined);
+  const matches = rows?.filter((r) => (r.display + " " + r.app).toLowerCase().includes(query.trim().toLowerCase()));
+  if (!descending) matches?.reverse();
+  return (
+    <div className="runtime">
+      <input className="input" type="search" aria-label="Search applications" placeholder="Search applications"
+        value={query} onChange={(e) => setQuery(e.target.value)} />
+      <table>
+        <thead><tr>
+          <th>Application</th><th>Focused</th><th>Background</th>
+          <th aria-sort={descending ? "descending" : "ascending"}>
+            <button onClick={() => setDescending(!descending)}>Total {descending ? "\u2193" : "\u2191"}</button>
+          </th>
+        </tr></thead>
+        <tbody>
+          {matches?.map((r) => (
+            <tr key={r.app} onContextMenu={(e) => {
+              e.preventDefault();
+              onMenu({ kind: "app", key: r.app, label: r.display, cat: day.summary.apps.find((a) => a.key === r.app)?.cat ?? null, mixed: false }, e.clientX, e.clientY);
+            }}>
+              <td title={r.app}>{r.display}</td>
+              <td>{fmtDur(r.focused, { seconds: true })}</td>
+              <td>{fmtDur(r.total - r.focused, { seconds: true })}</td>
+              <td>{fmtDur(r.total, { seconds: true })}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {matches?.length === 0 && <p className="ledger-note">{query ? "No matching applications" : "No runtime recorded for this day"}</p>}
+    </div>
   );
 }
 

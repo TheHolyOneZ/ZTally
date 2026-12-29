@@ -78,3 +78,11 @@ CREATE TABLE IF NOT EXISTS call_spans (
     app_id   INTEGER REFERENCES apps(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS call_start ON call_spans(start_ms);
+
+CREATE TABLE IF NOT EXISTS runtime_minutes (
+    bucket INTEGER NOT NULL,
+    app TEXT NOT NULL,
+    total INTEGER NOT NULL,
+    focused INTEGER NOT NULL,
+    PRIMARY KEY (bucket, app)
+) WITHOUT ROWID;

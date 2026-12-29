@@ -108,6 +108,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const next = { ...settings, ...patch };
       setSettings(next);
       await api.saveSettings(next);
+      if (patch.hideWebsites !== undefined || patch.ignoredWebsites !== undefined) {
+        setHighlight(null);
+        setVersion((v) => v + 1);
+      }
     },
     [settings],
   );
